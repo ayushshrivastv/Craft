@@ -1,0 +1,11 @@
+node_modules/
+dist/
+*.tgz
+.env*
+!.env.example
+.craft/
+.tirion/
+*.log
+coverage/
+.scannerwork/
+.DS_Store
