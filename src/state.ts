@@ -14,6 +14,7 @@ export const settings=z.object({
  checks:z.array(z.string().min(1).max(640)).max(16).default([]),
  model:z.string().max(160).default(''),provider:z.string().max(80).default(''),
  theme:z.enum(['dark','light']).default('dark'),
+ dependencyCopies:z.array(z.string().regex(/^(?:[a-zA-Z0-9_@-]+\/)*node_modules$/)).max(20).default([]),
  network:z.boolean().default(false),
  sonarProject:z.string().regex(/^[\w.:-]*$/).default(''),
 }).strict()
@@ -22,7 +23,7 @@ export const ID=/^[a-z0-9][a-z0-9-]{0,55}$/
 export const iso=()=>new Date().toISOString()
 export const hash=(s:string)=>createHash('sha256').update(s).digest('hex')
 export function clean(s:string) {
- return stripVTControlCharacters(s).replace(/[\x00-\x08\x0b-\x1f\x7f-\x9f\u202a-\u202e\u2066-\u2069]/g,'')
+ return stripVTControlCharacters(s).replace(/(?![\n\t])[\p{Cc}\u202a-\u202e\u2066-\u2069]/gu,'')
  .replace(/(?:sk-|gh[pousr]_|github_pat_|xox[baprs]-)[a-zA-Z0-9_.-]{10,}/g,'[redacted]')
  .replace(/((?:bearer|password|api[_-]?key|authorization|secret|token)\s*["']?\s*[:=]?\s*["']?)[^\s"',}]{6,}/gi,'$1[redacted]')
  .replace(/(https?:\/\/)[^/\s@]+@/g,'$1[redacted]@')

@@ -56,7 +56,7 @@ async function turn(ctx:Session,a:Assignment):Promise<Result>{
  const p=spawn('tirion',args(ctx,a,path),{cwd:a.cwd,env:tirionEnv(),stdio:'pipe',detached:process.platform!=='win32'})
  const pid=p.pid
  if(pid)children.add(pid)
- let err='',outcome='',advertised=false,header=false,timedOut=false,fragment=''
+ let err='',outcome='',advertised=false,header=false,timedOut=false,fragment='',structured=false
  const stop=setTimeout(()=>{timedOut=true;if(pid)kill(pid,'SIGKILL')},Math.min(remaining(ctx),(ctx.s.config.timeout+8)*1000))
  const activity=(kind:string,s:string)=>ctx.event(a.key,kind,s,a.parent)
  const lines=createInterface({input:p.stdout,crlfDelay:Infinity})
@@ -74,7 +74,9 @@ async function turn(ctx:Session,a:Assignment):Promise<Result>{
  }else if(type==='tool_call_completed'){
  activity('tool',data.tool_name+' · '+String(data.status))
  }else if(type==='text_delta'&&typeof data==='string'){
+ if(structured)return
  fragment=(fragment+data).slice(-3000)
+ if(fragment.trimStart().startsWith('{')){structured=true;return}
  if(fragment.includes('\n')&&!fragment.trimStart().startsWith('{')){
  activity('message',fragment.split('\n')[0].slice(0,360));fragment=fragment.slice(fragment.indexOf('\n')+1)
  }
