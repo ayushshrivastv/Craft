@@ -1,0 +1,47 @@
+{
+  "name": "@ayushshrivastv/craft-cli",
+  "version": "0.1.0",
+  "description": "Autonomous software engineering teams in your terminal, powered by Omega and Tirion.",
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=22.18.0"
+  },
+  "bin": {
+    "craft": "dist/cli.js"
+  },
+  "files": [
+    "dist",
+    "docs",
+    "LICENSE",
+    "NOTICE",
+    "examples"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "build": "tsc && chmod +x dist/cli.js",
+    "typecheck": "tsc --noEmit",
+    "test": "npm run build && node --test --test-concurrency=1 test/*.test.mjs",
+    "prepack": "npm run build",
+    "dev": "tsx src/cli.ts",
+    "lint": "biome lint src",
+    "format": "biome format --write src test"
+  },
+  "dependencies": {
+    "@future-agi/omega-core": "1.9.0",
+    "@future-agi/omega-memory": "1.9.0",
+    "@future-agi/omega-sdk": "1.9.0",
+    "picocolors": "1.1.1",
+    "string-width": "7.2.0",
+    "wrap-ansi": "9.0.2",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.6.12",
+    "@types/node": "24.19.5",
+    "tsx": "4.23.16",
+    "typescript": "5.9.3"
+  }
+}
