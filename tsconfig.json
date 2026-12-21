@@ -3,7 +3,7 @@
     "target":"ES2023", "lib":["ES2023","DOM","ESNext.Disposable"], "module":"NodeNext",
     "moduleResolution":"NodeNext","strict":true,"skipLibCheck":true,
     "rootDir":"src","outDir":"dist","resolveJsonModule":true,
-    "noEmitOnError":true, "types":["node"]
+    "sourceMap":true,"noEmitOnError":true, "types":["node"]
   },
   "include":["src/**/*.ts"]
 }
