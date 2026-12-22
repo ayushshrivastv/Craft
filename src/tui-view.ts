@@ -119,13 +119,63 @@ function action(e: Event) {
 function useful(e: Event) {
   return e.kind !== 'checkpoint' && e.kind !== 'start' && !/ · Success$/.test(e.text)
 }
+/** Build a safe summary from runtime events, without dumping prompts or provider session IDs. */
+export function runtimeRows(s: State, events: Event[]) {
+  const rows: { text: string; tone: Tone }[] = []
+  const line = (text: string, tone: Tone = 'text') =>
+    rows.push({ text: plain(text).replaceAll('\n', ' '), tone })
+  const checkpoints = events.filter((e) => e.agent === 'omega' && e.kind === 'checkpoint')
+  const waves = new Set(checkpoints.map((e) => e.text.split(' / ')[0]))
+  const started = events.filter((e) => e.kind === 'start')
+  const tools = new Map<string, string[]>()
+  for (const e of events) {
+    if (e.kind !== 'tool' || e.text.includes(' · ')) continue
+    const name = e.text.split(/\s+/)[0]
+    if (!/^[a-z_]{1,36}$/.test(name)) continue
+    const names = tools.get(e.agent) ?? []
+    names.push(name)
+    tools.set(e.agent, names)
+  }
+  line('Omega  ·  Workflow orchestration', 'secondary')
+  line(
+    `Workflow stages  ${waves.size}  ·  Concurrency  ${s.config.concurrency}  ·  Checkpoints  ${checkpoints.length}`,
+  )
+  line(`Checkpoint  ${s.checkpoint ?? 'pending'}`, 'textMuted')
+  line('')
+  line('Tirion  ·  Agent execution', 'secondary')
+  line(
+    `${s.config.model || 'default model'}  ·  Sessions  ${started.length}  ·  Tool calls  ${[...tools.values()].reduce((n, t) => n + t.length, 0)}`,
+  )
+  line('')
+  line('Agent                 Started UTC    Status        Tools', 'textMuted')
+  for (const job of s.agents) {
+    const names = [...new Set(tools.get(job.key))]
+    const status = s.status === 'interrupted' && job.status === 'running' ? 'interrupted' : job.status
+    line(
+      `${job.key.padEnd(22)}${job.start.slice(11, 23).padEnd(15)}${status.padEnd(14)}${names.join('  ') || '—'}`,
+      status === 'running' ? 'secondary' : status === 'completed' ? 'text' : 'textMuted',
+    )
+  }
+  line('')
+  line('Craft  ·  Git integration', 'secondary')
+  const merged = s.tasks.filter((t) => t.state === 'merged')
+  line(
+    `${merged.length}/${s.tasks.length} merged  ·  ${s.queue.length} queued  ·  ${s.recoveries} ${s.recoveries === 1 ? 'recovery' : 'recoveries'}  ·  ${s.head?.slice(0, 8) || 'no commit'}`,
+  )
+  line(
+    `${s.phase}  ·  ${s.checks.filter((c) => c.ok).length}/${s.checks.length} checks passed`,
+    'textMuted',
+  )
+  return rows
+}
+
 export function transcript(
   s: State,
   events: Event[],
   width: number,
   selected: string | undefined,
   expanded: string | undefined,
-  view: 'transcript' | 'logs' | 'report',
+  view: 'transcript' | 'logs' | 'report' | 'runtime',
   patch = '',
 ) {
   const rows: Row[] = []
@@ -135,6 +185,10 @@ export function transcript(
   function para(text: string, tone: Tone = 'text', indent = '') {
     for (const l of wrap(text, Math.max(1, width - indent.length)))
       rows.push({ text: fg(tone) + clip(indent + l, width) })
+  }
+  if (view === 'runtime') {
+    for (const row of runtimeRows(s, events)) rows.push({ text: fg(row.tone) + clip(row.text, width) })
+    return rows
   }
   if (view === 'logs') {
     for (const e of events) {
@@ -210,7 +264,7 @@ export function transcript(
         const activity =
           task?.state === 'merged'
             ? `${task.merge?.slice(0, 8)}  ${one(job.label)}`
-            : !done && active
+            : !done && active && active.text !== job.label
               ? `${clip(one(job.label), Math.max(10, Math.floor(width / 3)))}  ·  ${action(active)}`
               : one(job.label)
         const left = `${lead + mark} ${label}  `

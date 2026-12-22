@@ -34,6 +34,7 @@ const commands = [
   ['/plan', 'Toggle Build / Plan'],
   ['/report', 'Read the session report'],
   ['/agents', 'Focus the live agent tree'],
+  ['/runtime', 'Inspect Omega checkpoints and Tirion tools'],
   ['/logs', 'Read detailed event logs'],
   ['/login --codex', 'Use ChatGPT through your Codex sign-in'],
   ['/login', 'Configure a Tirion provider'],
@@ -76,7 +77,7 @@ export async function tui(
     events: Event[] = [],
     recent: State[] = [],
     cfg: Config | undefined
-  let view: 'transcript' | 'logs' | 'report' = 'transcript',
+  let view: 'transcript' | 'logs' | 'report' | 'runtime' = 'transcript',
     menu: 'sessions' | 'commands' | undefined,
     choice = 0
   let focus: 'composer' | 'tree' = 'composer',
@@ -306,12 +307,10 @@ export async function tui(
       const logo = w >= 42 && bodySize >= 12 ? craft : ['C R A F T']
       const center = (s: string, tone = white) =>
         row(' '.repeat(Math.max(0, Math.floor((w - stringWidth(s)) / 2))) + s, tone)
-      const space = Math.max(0, Math.floor((bodySize - logo.length - 6 - Math.min(4, recent.length)) / 2))
+      const space = Math.max(0, Math.floor((bodySize - logo.length - 4 - Math.min(4, recent.length)) / 2))
       body = [
         ...Array.from({ length: space }, () => row('')),
         ...logo.map((l, i) => center(l.padEnd(logo[0].length), i < 3 ? white : muted)),
-        row(''),
-        center('Describe it. Craft it. Wake up to working software.', muted),
         row(''),
       ]
       if (recent.length) {
@@ -409,10 +408,11 @@ export async function tui(
       case '/agents':
         tree()
         return
+      case '/runtime':
       case '/logs':
       case '/report':
         if (!state) throw Error('Open a session first.')
-        view = cmd === '/logs' ? 'logs' : 'report'
+        view = cmd === '/runtime' ? 'runtime' : cmd === '/logs' ? 'logs' : 'report'
         focus = 'composer'
         offset = 0
         return

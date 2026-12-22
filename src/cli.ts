@@ -24,13 +24,14 @@ import {
   type Config,
 } from './state.js'
 import { sandboxAvailable } from './checks.js'
+import { runtimeRows, clip } from './tui-view.js'
 import { tui } from './tui.js'
 
 const root = realpathSync(process.cwd())
 const cli = fileURLToPath(import.meta.url)
 const version = read<{ version: string }>(join(cli, '../../package.json')).version
 const help = `
-  craft  ${version}     Autonomous software engineering
+  CRAFT  ${version}
 
   craft                           Interactive terminal
   craft init                      Prepare private session storage
@@ -42,6 +43,7 @@ const help = `
   craft stop [id]                 Interrupt a run and save state
   craft sessions                  List local sessions
   craft status|agents|logs [id]   Inspect progress
+  craft runtime [id]              Inspect Omega checkpoints and Tirion tools
   craft report [id] [--json]      Read the morning report
   craft quality [id]              Check SonarQube Cloud for the exact revision
   craft config [key value]        Read or change project settings
@@ -396,12 +398,25 @@ async function main() {
     })
     return f.json ? json(rows) : console.table(rows)
   }
-  if (!['resume', 'stop', 'status', 'agents', 'logs', 'report', 'quality'].includes(command))
+  if (!['resume', 'stop', 'status', 'agents', 'runtime', 'logs', 'report', 'quality'].includes(command))
     throw Error('Unknown command. Try craft --help.')
   const s = load(root, arg),
     ctx = new Session(root, s)
   if (command === 'resume') return resume(s.id, !!f.detach)
   if (command === 'stop') return stop(s.id)
+  if (command === 'runtime') {
+    if (s.status === 'running' && !s.ended && !alive(s.pid)) {
+      s.status = 'interrupted'
+      s.phase = `Interrupted during ${s.phase}`
+    }
+    const rows = runtimeRows(s, ctx.events())
+    if (f.json) return json(rows.map((r) => r.text))
+    for (const r of rows) {
+      const text = clip(r.text, process.stdout.columns ?? 120)
+      console.log(process.stdout.isTTY && r.tone === 'secondary' ? `\x1b[1m${text}\x1b[0m` : text)
+    }
+    return
+  }
   if (command === 'agents')
     return f.json
       ? json(s.agents)

@@ -116,6 +116,8 @@ try:
  wait('Read the project')
  send(b'\x1b')
  send(b'\t')
+ send(b'/runtime\r')
+ wait('Workflow orchestration')
  send(b'/logs\r')
  wait('read_slice hello.ts')
  send(b'/report\r')
@@ -149,4 +151,23 @@ finally:
     { cwd: root, env, encoding: 'utf8', timeout: 45000 },
   )
   assert.equal(result.status, 0, result.stderr)
+})
+
+test('runtime separates Omega checkpoints from Tirion calls without exposing session details', (t) => {
+  const { run, ctx } = fixture(t)
+  ctx.event('root', 'start', 'model · sess_PRIVATE')
+  ctx.event('root', 'tool', 'shell private-argument')
+  ctx.event('root', 'tool', 'shell · Success')
+  ctx.s.checkpoint = 'wave-worker / 1'
+  ctx.event('omega', 'checkpoint', ctx.s.checkpoint)
+  ctx.save()
+  const { status, stdout } = run('runtime')
+  assert.equal(status, 0)
+  assert.match(stdout, /Omega.*Workflow orchestration/)
+  assert.match(stdout, /wave-worker \/ 1/)
+  assert.match(stdout, /Tirion.*Agent execution/)
+  assert.match(stdout, /Tool calls {2}2/)
+  assert.match(stdout, /read_slice.*shell/)
+  assert.doesNotMatch(stdout, /sess_PRIVATE|private-argument|hello.ts/)
+  assert.match(run('runtime', ctx.s.id, '--json').stdout, /Craft.*Git integration/)
 })
