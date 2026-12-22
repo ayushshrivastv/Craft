@@ -74,6 +74,12 @@ function git(
   )
   if (result.error) throw result.error
   if (result.status === 0 || (allowDiff && result.status === 1)) return result.stdout
+  if (args[0] === 'merge-tree' && result.status === 1) {
+    const names = result.stdout.split('\n\n')[0].split('\n').slice(1).filter(Boolean)
+    return fail(
+      `Task conflicts with integration in ${clean(names.join(', ') || result.stderr || 'an unknown path').slice(0, 2000)}. Retry from the current integration head.`,
+    )
+  }
   if (optional && result.status !== null) return undefined
   return fail(
     `Git ${args[0]} failed: ${clean(result.stderr || result.stdout || 'no diagnostic')
@@ -397,29 +403,33 @@ export function candidate(ctx: Session, t: Task): { path: string; sha: string } 
     fail('Integration state is out of sync with this candidate')
   }
   taskCommit(ctx, store, t, worker)
-  const path = checkout(ctx, name, base)
-  let sha = hash(ref(ctx, path, 'HEAD'))
-  if (pristine(ctx, path) && mergeMatches(ctx, path, sha, base, worker)) return { path, sha }
-  if (
-    sha !== base ||
-    !pristine(ctx, path) ||
-    existsSync(run(ctx, path, 'rev-parse', '--path-format=absolute', '--git-path', 'MERGE_HEAD').trim())
-  ) {
-    run(ctx, store, 'worktree', 'remove', '--force', '--', path)
-    checkout(ctx, path, base)
+  // Calculate the tree without touching a checkout, its index, or the stash.
+  // Only a clean merge can materialize a two-parent candidate for validation.
+  if (existsSync(name)) {
+    const previous = checkout(ctx, name, base)
+    const prior = hash(ref(ctx, previous, 'HEAD'))
+    if (mergeMatches(ctx, previous, prior, base, worker)) {
+      const path = cleanTree(ctx, `candidate-${taskName(t)}`, prior)
+      return { path, sha: prior }
+    }
+    run(ctx, store, 'worktree', 'remove', '--force', '--', previous)
   }
-  try {
-    run(ctx, path, 'merge', '--no-ff', '--no-edit', '-m', `Craft integrate ${taskName(t)}`, worker)
-  } catch (error) {
-    const conflicts = lines(run(ctx, path, 'diff', '--name-only', '--diff-filter=U', '-z'))
-    run(ctx, store, 'worktree', 'remove', '--force', '--', path)
-    if (conflicts.length)
-      fail(
-        `Task ${t.id} conflicts with integration in ${clean(conflicts.join(', ')).slice(0, 2000)}. Retry from the current integration head.`,
-      )
-    throw error
-  }
-  sha = hash(ref(ctx, path, 'HEAD'))
+  const tree = hash(run(ctx, store, 'merge-tree', '--write-tree', '--name-only', base, worker).trim())
+  const sha = hash(
+    run(
+      ctx,
+      store,
+      'commit-tree',
+      tree,
+      '-p',
+      base,
+      '-p',
+      worker,
+      '-m',
+      `Craft integrate ${taskName(t)}`,
+    ).trim(),
+  )
+  const path = checkout(ctx, name, sha)
   if (!mergeMatches(ctx, path, sha, base, worker))
     fail('Git did not produce the expected integration merge')
   event(ctx, `Created integration candidate ${sha}`, t)

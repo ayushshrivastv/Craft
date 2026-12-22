@@ -196,7 +196,13 @@ function doctor() {
   ]
   const tools = {
     node: process.version,
-    git: check(() => bin('git', ['--version'])),
+    git: check(() => {
+      const version = bin('git', ['--version'])
+      const [major, minor] = version.match(/\d+/g)?.map(Number) ?? []
+      if (!major || major < 2 || (major === 2 && minor < 38))
+        throw Error('Git 2.38 or later required for merge-tree')
+      return version
+    }),
     tirion: check(() => bin('tirion', ['--version'])),
     provider: cfg.provider || 'Tirion default',
     model: cfg.model || 'Tirion default',

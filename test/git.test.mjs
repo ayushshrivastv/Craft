@@ -67,6 +67,11 @@ test('isolates source, repairs and conflicts, and publishes only a local branch'
   assert.match(diff(ctx, a), /\+first/)
   const c = candidate(ctx, a)
   assert.deepEqual(candidate(ctx, a), c)
+  put(c.path, 'stale-output', 'temporary check output')
+  assert.deepEqual(candidate(ctx, a), c)
+  assert.equal(existsSync(join(c.path, 'stale-output')), false)
+  assert.equal(git(ctx.file('git-repo'), 'show', '-s', '--format=%P', c.sha), [ctx.s.head, a.sha].join(' '))
+  assert.equal(git(ctx.file('git-repo'), 'for-each-ref', '--format=%(refname)', 'refs/stash'), '')
   // Simulate a crash after the integration compare-and-swap but before saving state.
   git(c.path, 'update-ref', 'refs/heads/integration', c.sha, ctx.s.head)
   assert.deepEqual(candidate(ctx, a), c)

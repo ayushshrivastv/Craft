@@ -6,7 +6,7 @@ Craft runs a team of software agents in your terminal. Give it one objective in 
 
 ## Install
 
-Use Node.js 24 LTS (minimum 22.18), npm, Git and the [Tirion CLI](https://www.tirioncode.com/reference/getting-started/install/). Local validation requires macOS with `sandbox-exec` or Linux with working `bubblewrap` user namespaces. Install the language tools the target project uses. Run `craft doctor` on each host. This release was exercised on macOS.
+Use Node.js 24 LTS (minimum 22.18), npm, Git 2.38 or later and the [Tirion CLI](https://www.tirioncode.com/reference/getting-started/install/). Local validation requires macOS with `sandbox-exec` or Linux with working `bubblewrap` user namespaces. Install the language tools the target project uses. Run `craft doctor` on each host. This release was exercised on macOS.
 
 The release archive installs directly through npm. The archive uses the proposed scope `@ayushshrivastv`. Registry ownership is unverified and the package has not been published.
 
