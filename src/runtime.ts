@@ -446,6 +446,13 @@ export async function run(ctx: Session, invoke?: Invoke) {
     process.off('SIGTERM', stop)
     try {
       s.ended = iso()
+      for (const job of s.agents) {
+        if (!job.result && ['running', 'queued'].includes(job.status)) {
+          job.status = 'interrupted'
+          job.end = s.ended
+          ctx.event(job.key, 'interrupted', 'Stopped before a result was recorded.', job.parent)
+        }
+      }
       delete s.pid
       s.phase = s.status
       ctx.event('craft', 'phase', s.status)

@@ -143,3 +143,15 @@ test('a verifier can send an unmet requirement through one bounded repair pass',
   assert.equal(s.agents.filter((j) => j.role === 'Verifier').length, 2)
   assert.equal(s.checks.filter((c) => c.stage === 'final').length, 2)
 })
+
+test('a stopped controller reports unfinished agents as interrupted and can resume', configured, (t) => {
+  const { run } = fixture(t)
+  const stopped = run('stop')
+  assert.equal(stopped.s.status, 'interrupted')
+  const pending = stopped.s.agents.filter((job) => !job.result)
+  assert.ok(pending.length)
+  assert.ok(pending.every((job) => job.status === 'interrupted' && job.end))
+  const recovered = run('resume')
+  assert.equal(recovered.s.status, 'completed', recovered.s.problem)
+  assert.ok(recovered.s.agents.every((job) => job.status === 'completed' && job.end))
+})

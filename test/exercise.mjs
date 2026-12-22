@@ -36,6 +36,10 @@ async function agent(c, a) {
           : [{ title: a.label, scope: 'Write a test', accept: 'Tests pass', dependsOn: [] }],
     })
   if (a.role === 'Worker') {
+    if (scenario === 'stop') {
+      process.emit('SIGTERM')
+      throw Error('Interrupted test worker')
+    }
     if (scenario === 'mid-wave' && a.key.includes('t2')) {
       while (!ctx.s.agents.find((j) => j.key === 'worker-t1-0')?.result)
         await new Promise((resolve) => setTimeout(resolve, 10))

@@ -283,6 +283,7 @@ export async function wave(ctx: Session, requests: Assignment[], invoke: Invoke 
       guard(ctx)
       job.status = 'running'
       job.start = iso()
+      delete job.end
       ctx.save()
       ctx.event(a.key, 'message', a.label, a.parent)
       for (let attempt = 0; attempt < 3; attempt++) {
