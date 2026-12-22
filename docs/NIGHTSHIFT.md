@@ -14,23 +14,25 @@ Craft lets developers hand a software objective to a team in their terminal. An 
 - [ ] Verify an uninterrupted six-hour window in genuine activity logs. A scheduled budget or idle time is insufficient.
 - [ ] Obtain authorization for a public licensed repository and any registry release.
 - [ ] Configure SonarQube Cloud and verify the unchanged quality gate on the public main branch.
-- [ ] Record the video, review the evidence, submit the feedback form and obtain approval to submit the entry.
+- [x] Record the terminal demo, a separate 22-second product ad and a continuous LogKit run.
+- [ ] Review the evidence, submit the feedback form and obtain approval to submit the entry.
 
 ## Cloud setup
 
 Import the authorized GitHub repository into SonarQube Cloud. Select CI-based analysis and keep the required quality gate unchanged. Store its token as the GitHub Actions secret `SONAR_TOKEN` and set variables `SONAR_ORGANIZATION` and `SONAR_PROJECT_KEY`. The [official scan action](https://github.com/SonarSource/sonarqube-scan-action) reads `sonar-project.properties` and the LCOV file. The main-branch workflow fails if configuration is absent and waits for the gate. Verify that the analysis revision is the submitted main commit. Keep a link to the analysis. The local test suite cannot prove a Cloud result.
 
-## Three-minute recording plan
+## Video guide
 
-| Time | Screen and narration |
+The uncut terminal MP4 preserves the entire foreground terminal at normal speed. The three-minute demo uses the same LogKit session, a second view of its activity, commands inspecting the saved records, and a separately identified OpenCode run. An additional 22-second cut is designed for sharing. All three keep the terminal unobstructed.
+
+| Time in demo | What to inspect |
 | --- | --- |
-| 0:00–0:18 | Show the installed `craft` binary and `craft doctor`. Introduce the single objective in the terminal. Hide sign-in details. |
-| 0:18–0:43 | Submit it. Expand the planner and one child. Point out the locked specification and the tool events. |
-| 0:43–1:05 | Show two workers with overlapping timestamps and separate directories. Inspect a patch and its test result. |
-| 1:05–1:32 | In a separate disposable project show the first accepted merge, terminate the controller, then run `craft resume ID`. Compare the pre-crash SHA and queue with the recovered log. |
-| 1:32–1:55 | Run the generated library tests. Show both merge parents and the OpenCode dependency repair. |
-| 1:55–2:20 | Show the real overnight timeline with start, end, checkpoints and no intervening approvals. Use a recorded time lapse and label it. |
-| 2:20–2:42 | Open `/report` and show requirements, blockers, check results and the delivered branch. |
-| 2:42–3:00 | Show Tirion development evidence and the passing main-branch Cloud analysis only after it exists. Close on the repository link. |
+| 0:00–0:25 | Start Craft, give it the LogKit objective and watch it assign two tasks. |
+| 0:25–0:46 | Use `/runtime` to see Omega coordinate workflow stages and record checkpoints. Inspect Tirion tool calls in `craft logs`. |
+| 0:46–1:06 | Compare the worker start times and their isolated Git worktrees. |
+| 1:06–1:37 | Follow the rejected path test through repair and a second review. |
+| 1:37–2:13 | See the forced controller interruption, inspect the queued change and resume the session. |
+| 2:13–2:37 | Inspect the delivery branch, try both functions and run all nine tests. |
+| 2:37–3:00 | Check the separate OpenCode maintenance result, including follow-up corrections, and return to LogKit. |
 
 Keep the [official rules](https://www.wemakedevs.org/hackathons/nightshift/rules) and [FAQ](https://www.wemakedevs.org/hackathons/nightshift#faq) alongside the recording checklist. Do not combine runs or count simultaneous agent time toward elapsed hours.

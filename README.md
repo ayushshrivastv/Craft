@@ -49,6 +49,7 @@ In a Git repository start at its root. Craft takes the committed HEAD, preserves
 | Esc · Page Up/Down | Close details or scroll |
 | Ctrl+P | Open the command palette |
 | /plan · /new · /sessions | Switch Plan/Build, start fresh or browse runs |
+| /runtime | Inspect Omega checkpoints, Tirion tool calls and the Git merge queue |
 | /logs · /report | Inspect the event stream or verification summary |
 | Ctrl+C · /stop · /resume | Detach, request a checkpointed stop, or resume the open run |
 
@@ -62,6 +63,7 @@ craft plan "Inspect the existing CLI and propose fixes for invalid flags"
 craft run --workers 2 --minutes 480 --timeout 1200 --detach \
   --check 'node --test' "Repair the flag parser and add regression tests"
 craft status
+craft runtime
 craft agents
 craft logs
 craft sessions
