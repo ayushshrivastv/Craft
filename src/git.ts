@@ -1,6 +1,6 @@
 import { spawnSync } from 'node:child_process'
 import { existsSync, lstatSync, readdirSync, realpathSync, readFileSync } from 'node:fs'
-import { isAbsolute, join } from 'node:path'
+import { isAbsolute, join, relative } from 'node:path'
 import { atomic, clean, directory, ID, safe, type Session, type Task } from './state.js'
 
 const integration = 'refs/heads/integration',
@@ -264,7 +264,7 @@ export function workerTree(ctx: Session, t: Task): string {
     delete t.sha
     delete t.files
     ctx.save()
-    event(ctx, `Allocated worker checkout ${path}`, t)
+    event(ctx, `Allocated worker checkout ${relative(ctx.root, path)}`, t)
   }
   checkout(ctx, path, hash(t.base))
   const head = hash(ref(ctx, path, 'HEAD'))
@@ -492,5 +492,5 @@ export function deliver(ctx: Session): string {
     run(ctx, ctx.root, 'update-ref', '--no-deref', name, sha, zero(sha))
     event(ctx, `Delivered local branch ${branch} at ${sha}`)
   }
-  return `Craft changes are on local branch ${branch}. Your checkout was not changed. Run git switch ${branch} when ready, or inspect the clean checkout at ${path}.`
+  return `Craft changes are on local branch ${branch}. Your checkout was not changed. Run git switch ${branch} when ready, or inspect the clean checkout at ${relative(ctx.root, path)}.`
 }
