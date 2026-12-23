@@ -42,7 +42,8 @@ const help = `
   craft resume [id]               Reattach or restore a session
   craft stop [id]                 Interrupt a run and save state
   craft sessions                  List local sessions
-  craft status|agents|logs [id]   Inspect progress
+  craft status|agents [id]        Inspect progress
+  craft logs [id] [--tail N]      Read session logs
   craft runtime [id]              Inspect Omega checkpoints and Tirion tools
   craft report [id] [--json]      Read the morning report
   craft quality [id]              Check SonarQube Cloud for the exact revision
@@ -58,6 +59,7 @@ const help = `
   --model NAME     Override the Tirion model
   --provider NAME  Select a Tirion provider profile
   --network        Allow dependency installation network access
+  --tail N         Show only the last N log events (positive integer)
   --json           Machine-readable output
   --help, --version
 
@@ -80,6 +82,7 @@ const { values: f, positionals: args } = parseArgs({
     model: { type: 'string' },
     provider: { type: 'string' },
     check: { type: 'string', multiple: true },
+    tail: { type: 'string' },
     json: { type: 'boolean' },
   },
 })
@@ -400,6 +403,16 @@ async function main() {
   }
   if (!['resume', 'stop', 'status', 'agents', 'runtime', 'logs', 'report', 'quality'].includes(command))
     throw Error('Unknown command. Try craft --help.')
+  if (command === 'logs') {
+    const tail = Number(f.tail)
+    if (f.tail !== undefined && (/\D/.test(f.tail) || !Number.isSafeInteger(tail) || tail < 1))
+      throw Error('--tail must be a positive decimal integer within the safe integer range.')
+    const events = new Session(root, load(root, arg)).events()
+    const rows = f.tail === undefined ? events : events.slice(-tail)
+    return f.json
+      ? json(rows)
+      : console.log(rows.map((e) => [e.at, e.agent, e.kind, e.text].join(' ')).join('\n'))
+  }
   const s = load(root, arg),
     ctx = new Session(root, s)
   if (command === 'resume') return resume(s.id, !!f.detach)
@@ -421,15 +434,6 @@ async function main() {
     return f.json
       ? json(s.agents)
       : console.table(s.agents.map(({ key, parent, status, label }) => ({ key, parent, status, label })))
-  if (command === 'logs')
-    return f.json
-      ? json(ctx.events())
-      : console.log(
-          ctx
-            .events()
-            .map((e) => [e.at, e.agent, e.kind, e.text].join(' '))
-            .join('\n'),
-        )
   if (command === 'quality') {
     if (!s.head) throw Error('No integration commit yet.')
     const { sonar } = await import('./report.js')
