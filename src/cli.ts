@@ -446,6 +446,7 @@ async function main() {
     if (!existsSync(p)) throw Error('Report pending. Use craft status to inspect the active run.')
     return console.log(readFileSync(p, 'utf8'))
   }
+  const passedChecks = s.checks.filter((c) => c.ok).length
   const status = {
     id: s.id,
     status: s.ended || alive(s.pid) ? s.status : 'interrupted',
@@ -459,6 +460,14 @@ async function main() {
     sonar: s.sonar,
     tasks: s.tasks.map((t) => [t.id, t.state, t.title]),
     problem: s.problem,
+    progress: {
+      total: s.tasks.length,
+      merged: s.tasks.filter((t) => t.state === 'merged').length,
+      blocked: s.tasks.filter((t) => t.state === 'blocked').length,
+      passedChecks,
+      failedChecks: s.checks.length - passedChecks,
+      recoveries: s.recoveries,
+    },
   }
   return f.json
     ? json(status)
