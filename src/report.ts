@@ -290,7 +290,9 @@ type AnalysisPaging = { total: number; pageSize: number; pageIndex?: number }
 
 function analysisPageFingerprint(analyses: Analysis[]) {
   return JSON.stringify(
-    analyses.map(({ key, revision }) => (key ? `key:${key}` : `revision:${revision ?? ''}`)).sort(),
+    analyses
+      .map(({ key, revision }) => (key ? `key:${key}` : `revision:${revision ?? ''}`))
+      .sort((a, b) => a.localeCompare(b, 'en')),
   )
 }
 
