@@ -166,6 +166,12 @@ export function runtimeRows(s: State, events: Event[]) {
     `${s.phase}  ·  ${s.checks.filter((c) => c.ok).length}/${s.checks.length} checks passed`,
     'textMuted',
   )
+  const { sonar, head } = s
+  const verdict = sonar === 'OK' || sonar === 'ERROR' || sonar === 'WARN'
+  const gate = verdict || sonar === 'pending' ? sonar : 'unavailable'
+  const parts = ['SonarQube quality gate', gate]
+  if (verdict && head && /^[a-f0-9]{40}(?:[a-f0-9]{24})?$/.test(head)) parts.push(head.slice(0, 8))
+  line(parts.join('  ·  '), 'textMuted')
   return rows
 }
 

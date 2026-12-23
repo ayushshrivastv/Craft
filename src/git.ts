@@ -457,6 +457,7 @@ export function accept(ctx: Session, t: Task, sha: string): void {
     run(ctx, store, 'update-ref', integration, sha, base)
   }
   ctx.s.head = sha
+  ctx.s.sonar = ctx.s.config.sonarProject ? 'pending' : 'unconfigured'
   t.merge = sha
   t.state = 'merged'
   ctx.s.queue = ctx.s.queue.filter((id) => id !== t.id)
