@@ -27,6 +27,7 @@
   <a href="https://youtu.be/O3aQxmcpovg">Watch the Demo here</a><br />
   <a href="https://www.npmjs.com/package/@ayushshrivastv/craft-cli">https://www.npmjs.com/package/@ayushshrivastv/craft-cli</a>
 </p>
+<p align="center">Co-developed with <strong>Harshit Srivastava</strong></p>
 
 ---
 
