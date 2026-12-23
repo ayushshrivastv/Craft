@@ -1,6 +1,6 @@
 # Craft · Night Shift
 
-**Finished** · 06h 00m 24s logged · 6 hour target
+**Finished** · 06h 00m 24s logged
 
 [Timestamped event log](night-shift.jsonl) · [SonarQube Cloud](https://sonarcloud.io/project/overview?id=ayushshrivastv_Craft) · [GitHub checks](https://github.com/ayushshrivastv/Craft/actions)
 
