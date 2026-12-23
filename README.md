@@ -1,108 +1,151 @@
-# Craft
+<p align="center">
+  <a href="https://github.com/ayushshrivastv/Craft">
+    <img src=".github/assets/craft.svg" width="92" alt="Craft" />
+  </a>
+</p>
+<p align="center"><strong>Craft</strong> runs a team of coding agents in your terminal.</p>
+<p align="center">
+  <a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/license-MIT-0E54C6?style=flat-square" /></a>
+  <a href="package.json"><img alt="Node.js 22.18 or newer" src="https://img.shields.io/badge/Node.js-22.18%2B-0E54C6?style=flat-square" /></a>
+  <a href="#installation"><img alt="macOS and Linux" src="https://img.shields.io/badge/platform-macOS%20%7C%20Linux-0E54C6?style=flat-square" /></a>
+</p>
+<p align="center">
+  <a href="#installation">Installation</a> ·
+  <a href="#first-run">First run</a> ·
+  <a href="#agents">Agents</a> ·
+  <a href="#omega-and-tirion">Omega and Tirion</a> ·
+  <a href="#unattended-runs">Unattended runs</a>
+</p>
 
-**Describe it. Craft it. Wake up to working software.**
+[![Craft plans five gameplay changes, starts parallel workers, merges their patches and runs 47 tests in the terminal](.github/assets/craft-terminal.webp)](https://github.com/ayushshrivastv/Craft/raw/refs/heads/main/.github/assets/craft-terminal.mp4)
 
-Craft runs a team of software agents in your terminal. Give it one objective in an empty folder or a Git repository. A planner reads the project, sub-planners split up work, and Tirion workers edit independent Git worktrees. Each patch goes through sandboxed checks, a separate review, and a tested integration merge. The result is a local branch and a morning report. You decide when to use it.
+<p align="center">
+  <a href="https://github.com/ayushshrivastv/Craft/raw/refs/heads/main/.github/assets/craft-terminal.mp4">Download the terminal demo</a> · 30 seconds · 1080p · Silent
+</p>
 
-## Install
+---
 
-Use Node.js 24 LTS (minimum 22.18), npm, Git 2.38 or later and the [Tirion CLI](https://www.tirioncode.com/reference/getting-started/install/). Local validation requires macOS with `sandbox-exec` or Linux with working `bubblewrap` user namespaces. Install the language tools the target project uses. Run `craft doctor` on each host. This release was exercised on macOS.
+### Installation
 
-The release archive installs directly through npm. The archive uses the proposed scope `@ayushshrivastv`. Registry ownership is unverified and the package has not been published.
+Install [Node.js](https://nodejs.org/) 22.18 or later, npm, Git 2.38 or later and the [Tirion CLI](https://www.tirioncode.com/reference/getting-started/install/). Craft includes Omega. To run project checks, you need `sandbox-exec` on macOS or Bubblewrap with working user namespaces on Linux.
+
+Build and install Craft from source.
 
 ```sh
-npm install -g ./ayushshrivastv-craft-cli-0.1.0.tgz
+git clone https://github.com/ayushshrivastv/Craft.git
+cd Craft
+npm ci
+npm install --global "$(npm pack --silent)"
 craft --version
+cd ..
 ```
 
-From a source checkout, run `npm ci`, `npm run check` and `npm pack` to create that archive.
+Run `craft login` to choose a provider in Tirion. If you already use ChatGPT through Codex and have a local `auth.json` file, use `craft login --codex` instead. Tirion [reads that file directly](https://www.tirioncode.com/reference/models/credentials/). Craft stores the path without copying your tokens. Each agent counts toward your provider's usage limits.
 
-## Connect ChatGPT
+### First run
 
-```sh
-craft login --codex
-craft doctor
-```
-
-This is for an existing, file-backed Codex sign-in with ChatGPT. Tirion uses its [read-only external OAuth file](https://www.tirioncode.com/reference/models/credentials/) route. Craft checks for the file, stores the path in a private Tirion profile and selects an available model. It never parses or copies your sign-in tokens. The default locations are `$CODEX_HOME/auth.json` (otherwise `~/.codex/auth.json`) and `$CRAFT_HOME` (otherwise `~/.config/craft`). Use Codex to refresh expired access.
-
-If you use a keychain-only login or prefer another provider, run `craft login` to open Tirion setup. Choose OpenAI and ChatGPT for a separate subscription sign-in. ChatGPT limits apply to each agent. API keys have separate billing. Craft reports usage returned by Tirion and leaves unreported cost blank. A token count does not determine a subscription balance.
-
-## First project
+Start in an empty directory or at the root of a Git repository with at least one commit. Run `craft doctor` there to check your tools, sign-in and sandbox.
 
 ```sh
 mkdir duration-kit && cd duration-kit
+craft doctor
 craft
 ```
 
-Paste this into the composer and press Enter.
+Paste this objective into the prompt and press **Enter**.
 
-> Create a small dependency-free ESM library. In parse.mjs implement parseMilliseconds for positive integers ending in ms or s. In format.mjs implement displayMilliseconds, using s for exact seconds and ms otherwise. Reject invalid values. Give each module its own node:test file. Use node --test.
+> Build a JavaScript library with no dependencies. Write one module that parses `250ms` and `3s` into milliseconds. Write another that formats `3000` as `3s` and `3250` as `3250ms`. Reject invalid input. Give each module its own tests and run `node --test`.
 
-In a Git repository start at its root. Craft takes the committed HEAD, preserves staged, unstaged and untracked files, and keeps its data under `.craft/`. A nonempty project needs a baseline commit. Use `/file instructions.md` to load text into the prompt, or `craft run --file instructions.md`. Files must be inside the workspace. Never attach credentials.
+Craft starts from the last commit in an existing repository. It leaves your branch and uncommitted work alone. When the run finishes, `craft status` prints the local branch and `craft report` shows which requirements passed, failed or still need attention.
 
-| In the terminal | Action |
+### Agents
+
+Use **Build** to implement an objective or type `/plan` to explore a project without changing its code. Press **Tab** during a run, select an agent with the arrow keys and press **Enter** to inspect its tools, changes and checks.
+
+- **Planners** turn the objective into acceptance criteria. Craft locks both in `SPEC.md`. Sub-planners divide the work into tasks and record which tasks depend on others.
+- **Workers** edit separate Git worktrees so independent tasks can run in parallel.
+- **Reviewers** inspect each patch after its checks pass. Craft queues approved patches, merges them one at a time and tests each combined result.
+- **Reconcilers** use a failed check or review to propose a targeted repair. A final **verifier** checks the integrated branch against the original requirements.
+
+In the demo, three workers start within 16 milliseconds of each other. All five patches merge and all 47 tests pass. The report still says `partial` because the prompt asked for **five simultaneous workers** and the run used a limit of three.
+
+### Omega and Tirion
+
+[**Omega**](https://github.com/future-agi/omega) coordinates the team. Craft gives Omega a batch of tasks whose prerequisites are complete. Omega runs them in parallel up to the worker limit and saves a checkpoint at each workflow step. Its shared memory lets a worker see earlier design decisions and summaries of accepted changes.
+
+[**Tirion**](https://www.tirioncode.com/reference/automate/headless/) runs each agent. Craft starts a separate Tirion process with a prompt, a working directory and a list of allowed tools. A reviewer can inspect a diff. A worker can edit files and run commands in its sandbox. Tirion streams tool activity back to the terminal and returns a structured result that Craft validates.
+
+**Recovery** brings the two together. If the controller stops after one worker finishes, `craft resume` restores the [Omega checkpoint](https://github.com/future-agi/omega/blob/main/docs/public-docs/how-to/workflows/resume-after-a-crash.md). Craft reuses the finished worker's saved result, resumes unfinished Tirion sessions and checks the merge queue against Git.
+
+| In Craft | What you can inspect |
 | --- | --- |
-| Enter · Ctrl+J | Submit or insert a newline |
-| ↑ ↓ · Ctrl+A/E | Navigate text and history or move to line boundaries |
-| Tab · ↑ ↓ · Enter | Select an agent, move between siblings and expand tools, changes and checks |
-| Esc · Page Up/Down | Close details or scroll |
-| Ctrl+P | Open the command palette |
-| /plan · /new · /sessions | Switch Plan/Build, start fresh or browse runs |
-| /runtime | Inspect Omega checkpoints, Tirion tool calls and the Git merge queue |
-| /logs · /report | Inspect the event stream or verification summary |
-| Ctrl+C · /stop · /resume | Detach, request a checkpointed stop, or resume the open run |
+| `/runtime` | Omega checkpoints, Tirion tool calls and the Git merge queue |
+| `/logs` | Activity across the team in time order |
+| `/report` | Changes, test results and evidence for each requirement |
+| `/sessions` | Previous runs in this project |
+| **Ctrl+P** | Available commands |
 
-The expandable tree sits between your objective and the answer. Activity consists of tool names, observed results and public summaries. A check beside an agent means that invocation returned successfully. A task is integrated only after a validated merge. A follow-up in a finished conversation creates a linked specification revision against the preceding integration commit. Use `/new` to start again from the workspace HEAD.
+### Unattended runs
 
-## Run unattended
+Start a run from your project's root. The controller can keep working for up to eight hours with these settings.
 
 ```sh
-craft init
-craft plan "Inspect the existing CLI and propose fixes for invalid flags"
-craft run --workers 2 --minutes 480 --timeout 1200 --detach \
-  --check 'node --test' "Repair the flag parser and add regression tests"
+craft run --detach --workers 3 --minutes 480 --check 'node --test' \
+  "Fix the CLI parser so it rejects unknown flags. Add regression tests."
 craft status
-craft runtime
 craft agents
-craft logs
-craft sessions
-craft report
-craft report --json
+craft runtime
 ```
 
-An explicit `--check` replaces auto-discovery. Repeat it for build, lint and test gates. With no commands, Craft looks for supported Node/Bun scripts, Node tests, pytest, Go or Cargo tests. Supply checks for other tools. A missing check blocks acceptance. In a monorepo use a scoped command such as `--check 'cd packages/opencode && bun test test/cli/tui/transcript.test.ts'`. The supervisor requires each patch to pass on its own and in combination.
+Repeat `--check` for additional commands. Explicit checks replace automatic discovery. Craft blocks a patch if it cannot find a check to run. The default limit is three workers and two repair attempts per task. Set `--workers` from 1 to 12.
 
-Schedule a single start with `--at 2027-01-15T22:00:00Z` using a future timestamp. Keep the host awake. The wall-clock budget is a maximum including time spent stopped after the run starts. Extend an interrupted session with `craft resume ID --minutes 600 --detach`. For a server, install and authenticate on that server, then use normal SSH.
+<details>
+<summary>Project settings and scheduling</summary>
+
+Run `craft config` to inspect the current settings. Changes apply to new sessions.
+
+```sh
+craft config concurrency 3
+craft config retries 2
+craft config checks '["npm run build","npm test"]'
+craft config workerShell false
+```
+
+Disabling the worker shell still lets Craft run validation separately. Network access for dependency installation is off by default. Read the [execution boundaries](docs/ARCHITECTURE.md#boundaries) before adding `--network`.
+
+Use `--file instructions.md` to load an objective from the project. Add `--at` with a future ISO 8601 timestamp to schedule one start on this host. The time budget includes time spent stopped after the run begins.
+
+</details>
+
+> [!TIP]
+> **Ctrl+C** detaches the terminal and leaves the controller running. Reopen `craft` to watch it. Use `craft stop` to interrupt the run and `craft resume` to continue. The host must stay awake.
+
+For SSH, install Craft and sign in on the remote host. The controller and workers all run there.
 
 ```sh
 ssh -t devbox 'cd /srv/my-project && craft'
-ssh devbox 'cd /srv/my-project && craft status'
-ssh devbox 'cd /srv/my-project && craft resume --detach'
 ```
 
-Reopening `craft` attaches to a live controller. `craft resume ID` follows its events or recovers the session. The server must allow detached processes after logout. SSH does not forward provider credentials. Each project has one controller on one host.
+### Review the work
 
-## Controls and delivery
+Use `craft sessions` to find the session ID. Replace `SESSION_ID` below to inspect the report and compare the delivered branch with your current branch.
 
 ```sh
-craft config
-craft config concurrency 3
-craft config retries 2
-craft config theme dark
-craft config workerShell false
-craft config checks '["npm run build","npm test"]'
+craft report SESSION_ID --json
+git diff HEAD...craft/SESSION_ID
 ```
 
-Use `--provider` and `--model` for Tirion profiles, or save them with `craft config`. Settings are snapshotted at session creation. The defaults allow three concurrent workers, 18 tasks, two repair attempts, 35 requests per invocation, a 900-second process timeout and an eight-hour run. `--network` permits package installation traffic and supported Tirion registry access. By default leave it off. Read the [execution boundaries](docs/ARCHITECTURE.md) before enabling network or loading dependencies.
+When you're ready, run `git switch craft/SESSION_ID`. Craft never pushes or deploys your changes. Keep `.craft/` private. It contains the original specification, local worktrees, agent activity and recovery data.
 
-Use the branch printed by `craft status`. Review it with `git log --oneline craft/ID` and, for an existing checkout, `git diff HEAD...craft/ID`. Run `git switch craft/ID` only when ready. Craft never pushes, deploys or changes your current branch. It can deliver a partial branch with independently verified changes. Read the remaining blockers in `.craft/sessions/ID/REPORT.md`. Status `completed` requires all tasks merged, all requirements verified, passing final checks and any configured quality gate.
+### Documentation
 
-## Engineering notes
+[Architecture and recovery](docs/ARCHITECTURE.md) · [Example objectives](examples/OBJECTIVES.md) · [License](LICENSE) · [Notices](NOTICE)
 
-- [Architecture, permissions and recovery](docs/ARCHITECTURE.md)
-- [References and implementation decisions](docs/RESEARCH.md)
-- [NightShift evidence, quality gate and demo script](docs/NIGHTSHIFT.md)
-- [Project examples](examples/OBJECTIVES.md)
+To contribute, run `npm ci` and `npm run check` before opening a pull request. The checks cover linting, TypeScript and the test suite.
 
-**AI tooling disclosure.** Tirion generated the initial implementations of the terminal renderer, Git worktree and integration layer, sandboxed validation, reporting and several tests. OpenAI Codex assisted with planning, research, the control plane, Omega and Tirion integration, revisions, testing, documentation and packaging. Runtime agents use Tirion via Omega. [OpenCode](https://github.com/anomalyco/opencode) supplied the terminal palette and layout reference. See [NOTICE](NOTICE) and [MIT license](LICENSE).
+<details>
+<summary>Development tools</summary>
+
+Tirion generated the initial terminal renderer, Git integration, sandboxed checks, reporting and several tests. Codex assisted with planning, the controller, integration with Omega and Tirion, testing, documentation and packaging.
+
+</details>
