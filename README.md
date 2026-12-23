@@ -24,7 +24,8 @@
 [![Craft plans five gameplay changes, starts parallel workers, merges their patches and runs 47 tests in the terminal](.github/assets/craft-terminal.webp)](https://github.com/ayushshrivastv/Craft/raw/refs/heads/main/.github/assets/craft-terminal.mp4)
 
 <p align="center">
-  <a href="https://github.com/ayushshrivastv/Craft/raw/refs/heads/main/.github/assets/craft-terminal.mp4">Download the terminal demo</a> · 30 seconds · 1080p · Silent
+  <a href="https://youtu.be/O3aQxmcpovg">Watch the Demo here</a><br />
+  <a href="https://www.npmjs.com/package/@ayushshrivastv/craft-cli">https://www.npmjs.com/package/@ayushshrivastv/craft-cli</a>
 </p>
 
 ---
