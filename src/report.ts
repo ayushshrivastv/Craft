@@ -285,6 +285,25 @@ export function report(ctx: Session): string {
   return markdown
 }
 
+type Analysis = { revision?: string; key?: string }
+type AnalysisPaging = { total: number; pageSize: number; pageIndex?: number }
+
+function analysisPageFingerprint(analyses: Analysis[]) {
+  return JSON.stringify(
+    analyses.map(({ key, revision }) => (key ? `key:${key}` : `revision:${revision ?? ''}`)).sort(),
+  )
+}
+
+function validAnalysisPaging(paging: AnalysisPaging, page: number) {
+  return (
+    Number.isSafeInteger(paging.pageSize) &&
+    paging.pageSize > 0 &&
+    Number.isSafeInteger(paging.total) &&
+    paging.total > 0 &&
+    (paging.pageIndex === undefined || paging.pageIndex === page)
+  )
+}
+
 export async function sonar(ctx: Session, sha: string): Promise<boolean> {
   const { s } = ctx
   const project = s.config.sonarProject
@@ -307,6 +326,7 @@ export async function sonar(ctx: Session, sha: string): Promise<boolean> {
     if (!response.ok) throw Error('SonarCloud request failed')
     return response.json()
   }
+  const seenPages = new Set<string>()
   try {
     for (let page = 1; ; page++) {
       const data = (await get('/api/project_analyses/search', {
@@ -315,10 +335,15 @@ export async function sonar(ctx: Session, sha: string): Promise<boolean> {
         p: String(page),
         ps: '100',
       })) as {
-        analyses?: { revision?: string; key?: string }[]
-        paging?: { total: number; pageSize: number }
+        analyses?: Analysis[]
+        paging?: AnalysisPaging
       }
-      const analysis = data.analyses?.find(
+      if (data.paging !== undefined && !validAnalysisPaging(data.paging, page)) return false
+      if (!data.analyses?.length) return false
+      const fingerprint = analysisPageFingerprint(data.analyses)
+      if (seenPages.has(fingerprint)) return false
+      seenPages.add(fingerprint)
+      const analysis = data.analyses.find(
         (a) => a.revision === sha && typeof a.key === 'string' && a.key.length > 0,
       )
       if (analysis?.key) {
@@ -329,12 +354,7 @@ export async function sonar(ctx: Session, sha: string): Promise<boolean> {
         if (status === 'OK' || status === 'ERROR' || status === 'WARN') s.sonar = status
         return status === 'OK'
       }
-      if (
-        !data.analyses?.length ||
-        !data.paging ||
-        !(page * data.paging.pageSize < data.paging.total) ||
-        signal.aborted
-      )
+      if (!data.paging || page * data.paging.pageSize >= data.paging.total || signal.aborted)
         return false
     }
   } catch {
