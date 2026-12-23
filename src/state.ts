@@ -123,6 +123,13 @@ export function config(root: string) {
   return settings.parse(existsSync(f) ? read(f) : {})
 }
 export type Event = { at: string; agent: string; kind: string; text: string; parent?: string }
+const eventSchema = z.object({
+  at: z.string(),
+  agent: z.string(),
+  kind: z.string(),
+  text: z.string(),
+  parent: z.string().optional(),
+})
 export type Result = { ok: boolean; summary: string; data?: unknown }
 export type Check = { cmd: string; ok: boolean; output: string; date: string; stage: string; sha: string }
 export type Job = {
@@ -302,7 +309,8 @@ export class Session {
       .split('\n')
       .flatMap((l) => {
         try {
-          return [JSON.parse(l)]
+          const event: unknown = JSON.parse(l)
+          return eventSchema.safeParse(event).success ? [event as Event] : []
         } catch {
           return []
         }
