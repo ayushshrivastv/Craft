@@ -23,6 +23,17 @@ function check(c: Check) {
   return { command: text(c.cmd), ok: c.ok, date: text(c.date), stage: text(c.stage), sha: ref(c.sha) }
 }
 
+function finalCheckActions(checks: Check[], head?: string) {
+  if (!head) return []
+  const latest = new Map<string, Check>()
+  for (const c of checks) {
+    if (c.sha === head && c.stage === 'final') latest.set(c.cmd, c)
+  }
+  return [...latest.values()]
+    .filter((c) => !c.ok)
+    .map((c) => `Investigate and rerun the failing final check: ${text(c.cmd)}`)
+}
+
 function events(ctx: Session) {
   let contents: string
   try {
@@ -52,7 +63,7 @@ function events(ctx: Session) {
         at: text(e.at),
         agent: text(e.agent),
         kind: text(e.kind),
-        text: text(e.text),
+        text: text(e.kind === 'check' ? e.text.split(/[\r\n]/, 1)[0] : e.text),
         parent: typeof e.parent === 'string' ? text(e.parent) : undefined,
       },
     ]
@@ -256,20 +267,21 @@ export function report(ctx: Session): string {
     ]),
   )
   section('Decisions', ...list(r.decisions))
-  section(
-    'Next steps',
-    ...(r.counts.merged
-      ? [md(`Review the local branch ${r.branch} against ${r.base || 'the baseline'}.`)]
-      : []),
-    ...list(
-      tasks
-        .filter((t) => t.state !== 'merged')
-        .map((t) => `${t.id} ${t.title} · ${t.reason || t.state}`)
-        .concat(
-          r.verdicts.filter((v) => v.status !== 'verified').map((v) => `${v.requirement} · ${v.evidence}`),
-        ),
-    ),
-  )
+  const next = tasks
+    .filter((t) => t.state !== 'merged')
+    .map((t) => `${t.id} ${t.title} · ${t.state}`)
+    .concat(
+      r.verdicts.filter((v) => v.status !== 'verified').map((v) => `${v.requirement} · ${v.evidence}`),
+      finalCheckActions(s.checks, r.head),
+    )
+  const gatePassed = s.sonar === 'OK' && s.sonarHead === r.head
+  if (r.head && s.config.sonarProject && !gatePassed) {
+    next.push(`Run craft quality ${r.id} to check the SonarQube gate for the session head.`)
+  }
+  const review = r.counts.merged
+    ? [md(`Review the local branch ${r.branch} against ${r.base || 'the baseline'}.`)]
+    : []
+  section('Next steps', ...review, ...(next.length || !review.length ? list(next) : []))
 
   section(
     'Event evidence',
@@ -287,6 +299,7 @@ export function report(ctx: Session): string {
 
 export async function sonar(ctx: Session, sha: string): Promise<boolean> {
   const { s } = ctx
+  delete s.sonarHead
   const project = s.config.sonarProject
   if (!project) {
     s.sonar = 'unconfigured'
@@ -327,6 +340,7 @@ export async function sonar(ctx: Session, sha: string): Promise<boolean> {
         }
         const status = gate.projectStatus?.status
         if (status === 'OK' || status === 'ERROR' || status === 'WARN') s.sonar = status
+        if (status === 'OK') s.sonarHead = sha
         return status === 'OK'
       }
       if (
