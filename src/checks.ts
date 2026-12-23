@@ -300,7 +300,8 @@ function discover(root: string, config: Config): Command[] {
         return e.isDirectory()
           ? tests(p)
           : e.isFile() &&
-              (/(?:^test[-_]|[._-]test\.)(?:.*\.)?[cm]?js$/.test(e.name) ||
+              (/^test\.[cm]?js$/.test(e.name) ||
+                /(?:^test[-_]|[._-]test\.)(?:.*\.)?[cm]?js$/.test(e.name) ||
                 (basename(dir) === 'test' && /\.[cm]?js$/.test(e.name)))
       })
     if (tests(root)) commands.push({ text: 'node --test' })
