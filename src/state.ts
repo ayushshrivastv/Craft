@@ -184,6 +184,7 @@ export type State = {
   recoveries: number
   usage: { tokens?: number; usd?: number }
   sonar: string
+  sonarHead?: string
   verdicts: { requirement: string; status: string; evidence: string }[]
   prior?: string
   version: number
