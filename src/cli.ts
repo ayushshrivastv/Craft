@@ -330,6 +330,21 @@ function attachment(file: string) {
     throw Error('Expected a non-sensitive project file.')
   return readFileSync(path, 'utf8')
 }
+function validSessionRow({ objective, status, ended, pid, created, mode, phase, tasks, agents, checks }: State) {
+  return (
+    typeof created === 'string' &&
+    (mode === 'plan' || mode === 'build') &&
+    typeof phase === 'string' &&
+    Array.isArray(tasks) &&
+    Array.isArray(agents) &&
+    Array.isArray(checks) &&
+    typeof objective === 'string' &&
+    ['pending', 'running', 'planned', 'completed', 'partial', 'interrupted', 'failed'].includes(status) &&
+    (ended === undefined || (typeof ended === 'string' && Number.isFinite(Date.parse(ended)))) &&
+    (pid === undefined || (Number.isSafeInteger(pid) && pid >= 2))
+  )
+}
+
 async function main() {
   if (f.help) return console.log(help)
   if (f.version) return console.log(version)
@@ -391,13 +406,22 @@ async function main() {
     return
   }
   if (command === 'sessions') {
-    const rows = list(root).map((id) => {
-      const s = load(root, id)
-      return {
-        id,
-        status: s.ended || alive(s.pid) ? s.status : 'interrupted',
-        objective: clean(s.objective.split('\n')[0]).slice(0, 100),
+    const rows = list(root, { includeUnreadable: true }).map((id) => {
+      const unreadable = { id, status: 'unreadable', objective: '—' }
+      try {
+        if (!statSync(safe(root, `.craft/sessions/${id}/state.json`)).isFile()) return unreadable
+        const s = load(root, id)
+        if (validSessionRow(s)) {
+          return {
+            id,
+            status: s.ended || alive(s.pid) ? s.status : 'interrupted',
+            objective: clean(s.objective.split('\n')[0]).slice(0, 100),
+          }
+        }
+      } catch {
+        // An unreadable session should not hide the other rows.
       }
+      return unreadable
     })
     return f.json ? json(rows) : console.table(rows)
   }
