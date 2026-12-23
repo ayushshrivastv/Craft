@@ -8,12 +8,16 @@
   <a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/license-MIT-0E54C6?style=flat-square" /></a>
   <a href="package.json"><img alt="Node.js 22.18 or newer" src="https://img.shields.io/badge/Node.js-22.18%2B-0E54C6?style=flat-square" /></a>
   <a href="#installation"><img alt="macOS and Linux" src="https://img.shields.io/badge/platform-macOS%20%7C%20Linux-0E54C6?style=flat-square" /></a>
+  <a href="https://github.com/future-agi/omega"><img alt="Omega runtime" src="https://img.shields.io/badge/runtime-Omega-0E54C6?style=flat-square" /></a>
+  <a href="https://www.tirioncode.com/reference/automate/headless/"><img alt="Tirion coding agent" src="https://img.shields.io/badge/agent-Tirion-0E54C6?style=flat-square" /></a>
+  <a href="https://sonarcloud.io/project/overview?id=ayushshrivastv_Craft"><img alt="SonarQube quality gate on main" src="https://img.shields.io/sonar/quality_gate/ayushshrivastv_Craft/main?server=https%3A%2F%2Fsonarcloud.io&amp;label=SonarQube&amp;style=flat-square" /></a>
+  <a href="https://www.npmjs.com/package/@ayushshrivastv/craft-cli"><img alt="Craft CLI on npm" src="https://img.shields.io/npm/v/@ayushshrivastv/craft-cli?style=flat-square&amp;color=0E54C6" /></a>
 </p>
 <p align="center">
   <a href="#installation">Installation</a> ·
   <a href="#first-run">First run</a> ·
   <a href="#agents">Agents</a> ·
-  <a href="#omega-and-tirion">Omega and Tirion</a> ·
+  <a href="#omega-tirion-and-sonarqube">Omega, Tirion and SonarQube</a> ·
   <a href="#unattended-runs">Unattended runs</a>
 </p>
 
@@ -29,7 +33,15 @@
 
 Install [Node.js](https://nodejs.org/) 22.18 or later, npm, Git 2.38 or later and the [Tirion CLI](https://www.tirioncode.com/reference/getting-started/install/). Craft includes Omega. To run project checks, you need `sandbox-exec` on macOS or Bubblewrap with working user namespaces on Linux.
 
-Build and install Craft from source.
+Install [Craft from npm](https://www.npmjs.com/package/@ayushshrivastv/craft-cli).
+
+```sh
+npm install --global @ayushshrivastv/craft-cli
+craft --version
+```
+
+<details>
+<summary>Build and install from source</summary>
 
 ```sh
 git clone https://github.com/ayushshrivastv/Craft.git
@@ -39,6 +51,8 @@ npm install --global "$(npm pack --silent)"
 craft --version
 cd ..
 ```
+
+</details>
 
 Run `craft login` to choose a provider in Tirion. If you already use ChatGPT through Codex and have a local `auth.json` file, use `craft login --codex` instead. Tirion [reads that file directly](https://www.tirioncode.com/reference/models/credentials/). Craft stores the path without copying your tokens. Each agent counts toward your provider's usage limits.
 
@@ -69,13 +83,15 @@ Use **Build** to implement an objective or type `/plan` to explore a project wit
 
 In the demo, three workers start within 16 milliseconds of each other. All five patches merge and all 47 tests pass. The report still says `partial` because the prompt asked for **five simultaneous workers** and the run used a limit of three.
 
-### Omega and Tirion
+### Omega, Tirion and SonarQube
 
 [**Omega**](https://github.com/future-agi/omega) coordinates the team. Craft gives Omega a batch of tasks whose prerequisites are complete. Omega runs them in parallel up to the worker limit and saves a checkpoint at each workflow step. Its shared memory lets a worker see earlier design decisions and summaries of accepted changes.
 
 [**Tirion**](https://www.tirioncode.com/reference/automate/headless/) runs each agent. Craft starts a separate Tirion process with a prompt, a working directory and a list of allowed tools. A reviewer can inspect a diff. A worker can edit files and run commands in its sandbox. Tirion streams tool activity back to the terminal and returns a structured result that Craft validates.
 
 **Recovery** brings the two together. If the controller stops after one worker finishes, `craft resume` restores the [Omega checkpoint](https://github.com/future-agi/omega/blob/main/docs/public-docs/how-to/workflows/resume-after-a-crash.md). Craft reuses the finished worker's saved result, resumes unfinished Tirion sessions and checks the merge queue against Git.
+
+[**SonarQube Cloud**](https://sonarcloud.io/project/overview?id=ayushshrivastv_Craft) checks Craft’s pull requests and pushes to `main`. For your own project, run `craft config sonarProject PROJECT_KEY`. Once your CI has analyzed the branch, run `craft quality SESSION_ID` to check the gate for the exact commit Craft produced. An older passing scan won’t count.
 
 | In Craft | What you can inspect |
 | --- | --- |
