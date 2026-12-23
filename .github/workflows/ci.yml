@@ -19,29 +19,30 @@ jobs:
         with:
           node-version: 24
           cache: npm
-      - run: npm ci
+      - run: npm ci --ignore-scripts
       - run: npm run check
       - run: npm pack --dry-run
-      - name: Check Cloud configuration on main
+      - name: Verify the SonarQube Cloud gate for this main commit
         if: github.ref == 'refs/heads/main'
+        timeout-minutes: 11
         env:
-          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
-          SONAR_ORGANIZATION: ${{ vars.SONAR_ORGANIZATION }}
           SONAR_PROJECT_KEY: ${{ vars.SONAR_PROJECT_KEY }}
         run: |
-          test -n "$SONAR_TOKEN" && test -n "$SONAR_ORGANIZATION" && test -n "$SONAR_PROJECT_KEY" || {
-            echo "::error::Configure SonarQube Cloud for main. See docs/NIGHTSHIFT.md."
-            exit 1
+          # Sonar's GitHub app runs automatic analysis. Wait for the matching scan.
+          node --input-type=module <<'NODE'
+          import { setTimeout as delay } from 'node:timers/promises'
+          import { sonar } from './dist/report.js'
+          const { SONAR_PROJECT_KEY: project, GITHUB_SHA: sha } = process.env
+          if (!project?.trim() || !sha) throw new Error('Missing SONAR_PROJECT_KEY or GITHUB_SHA')
+          const s = { branch: 'main', config: { sonarProject: project } }
+          const deadline = Date.now() + 600_000
+          console.log(`Waiting for ${project} on main at ${sha}`)
+          while (Date.now() < deadline) {
+            await sonar({ s }, sha)
+            if (s.sonar !== 'pending') break
+            await delay(15_000)
           }
-      - name: Analyze main and wait for its quality gate
-        if: github.ref == 'refs/heads/main'
-        uses: SonarSource/sonarqube-scan-action@d209202bc7d53ff1cc128f7f907dac145c9d6ae9 # v8.3.0
-        env:
-          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
-          SONAR_HOST_URL: https://sonarcloud.io
-        with:
-          args: >
-            -Dsonar.organization=${{ vars.SONAR_ORGANIZATION }}
-            -Dsonar.projectKey=${{ vars.SONAR_PROJECT_KEY }}
-            -Dsonar.qualitygate.wait=true
-            -Dsonar.qualitygate.timeout=600
+          console.log(`https://sonarcloud.io/dashboard?id=${encodeURIComponent(project)}&branch=main`)
+          if (s.sonar !== 'OK') throw new Error(`SonarQube gate for ${sha} did not pass (${s.sonar})`)
+          console.log(`SonarQube quality gate passed for ${sha}`)
+          NODE

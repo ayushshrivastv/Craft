@@ -19,7 +19,9 @@ Craft lets developers hand a software objective to a team in their terminal. An 
 
 ## Cloud setup
 
-Import the authorized GitHub repository into SonarQube Cloud. Select CI-based analysis and keep the required quality gate unchanged. Store its token as the GitHub Actions secret `SONAR_TOKEN` and set variables `SONAR_ORGANIZATION` and `SONAR_PROJECT_KEY`. The [official scan action](https://github.com/SonarSource/sonarqube-scan-action) reads `sonar-project.properties` and the LCOV file. The main-branch workflow fails if configuration is absent and waits for the gate. Verify that the analysis revision is the submitted main commit. Keep a link to the analysis. The local test suite cannot prove a Cloud result.
+[Craft on SonarQube Cloud](https://sonarcloud.io/dashboard?id=ayushshrivastv_Craft&branch=main) uses the GitHub app’s automatic analysis. The app scans pushes to `main`. Keep the required quality gate unchanged. Sonar [supports one analysis method at a time](https://docs.sonarsource.com/sonarqube-cloud/analyzing-source-code/ci-based-analysis/overview-of-integrated-cis).
+
+Set the GitHub Actions repository variable `SONAR_PROJECT_KEY` to the public project key. Craft uses `ayushshrivastv_Craft`. The workflow runs the tests and collects local coverage separately. It then calls Craft’s quality check to look up the analysis for the full commit SHA on `main` and query its gate by analysis ID. Only `OK` passes. If the project key is missing, the result fails, or no matching verdict arrives within ten minutes, the check fails. Public results require no token.
 
 ## Video guide
 
