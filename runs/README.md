@@ -1,6 +1,6 @@
 # Craft · Night Shift
 
-**In progress** · 00h 04m 39s logged · 6 hour target
+**In progress** · 00h 08m 54s logged · 6 hour target
 
 [Timestamped event log](night-shift.jsonl) · [SonarQube Cloud](https://sonarcloud.io/project/overview?id=ayushshrivastv_Craft) · [GitHub checks](https://github.com/ayushshrivastv/Craft/actions)
 
@@ -10,13 +10,13 @@ Craft is checking for intermittent failures and addressing four terminal theme f
 | --- | --- |
 | Session | `1797993856599-d81088` |
 | First event (UTC) | 2026-12-23T02:44:16.646Z |
-| Latest recorded event (UTC) | 2026-12-23T02:48:56.088Z |
+| Latest recorded event (UTC) | 2026-12-23T02:53:10.764Z |
 | Test baseline | [`f6c68701`](https://github.com/ayushshrivastv/Craft/commit/f6c68701f96d657716f2a7b0c239c91fddcc5e71) · Node v24.24.0 · Omega 1.9.0 |
 | Live Tirion assignments | 6 succeeded, 0 failed, 6 session starts |
-| Omega tool jobs | 8 results recorded |
-| Test rounds | 3 finished, 0 with failures or incomplete checks |
-| Individual test executions | 75 passed, 0 failed, 0 skipped, 0 cancelled |
-| Recovery scenarios | 3 rounds confirmed both recovery checks |
+| Omega tool jobs | 14 results recorded |
+| Test rounds | 8 finished, 0 with failures or incomplete checks |
+| Individual test executions | 200 passed, 0 failed, 0 skipped, 0 cancelled |
+| Recovery scenarios | 8 rounds confirmed both recovery checks |
 | Controller restarts | 0 |
 | Last observed main gate | OK on [`f6c68701`](https://github.com/ayushshrivastv/Craft/commit/f6c68701f96d657716f2a7b0c239c91fddcc5e71) · 13 open findings |
 
@@ -26,7 +26,7 @@ Omega reads SonarQube findings on `main` and assigns planning, editing and indep
 
 [Pull request #1](https://github.com/ayushshrivastv/Craft/pull/1) · [`22bd5dfd`](https://github.com/ayushshrivastv/Craft/commit/22bd5dfd7e96c6fbee94917d0bacdabb911d0248) · [Candidate checks](https://github.com/ayushshrivastv/Craft/pull/1/checks)
 
-At 2026-12-23T02:48:55.977Z, the SonarQube gate reported **OK**, the GitHub Sonar check reported **success** and CI reported **pending**. Decision for [`22bd5dfd`](https://github.com/ayushshrivastv/Craft/commit/22bd5dfd7e96c6fbee94917d0bacdabb911d0248) — **hold**.
+At 2026-12-23T02:50:37.760Z, the SonarQube gate reported **OK**, the GitHub Sonar check reported **success** and CI reported **success**. Decision for [`22bd5dfd`](https://github.com/ayushshrivastv/Craft/commit/22bd5dfd7e96c6fbee94917d0bacdabb911d0248) — **ready for human review**.
 
 The controller holds candidates unless the expected PR head passes SonarQube and CI and the observed main gate is green. All merges are left to the maintainer. The main gate shown here is for the SHA linked above. Each log update triggers its own scan.
 
@@ -36,9 +36,11 @@ Each round runs the baseline test suite across varying time zones, concurrency l
 
 | Recent round | UTC | Time zone | Concurrency | Passed | Failed | Duration |
 | ---: | --- | --- | ---: | ---: | ---: | ---: |
-| 1 | 02:46:17 | Asia/Kolkata | 1 | 25 | 0 | 53.6s |
-| 2 | 02:48:09 | UTC | 2 | 25 | 0 | 50.3s |
-| 3 | 02:48:54 | America/Los_Angeles | 3 | 25 | 0 | 44.6s |
+| 4 | 02:49:53 | Pacific/Auckland | 1 | 25 | 0 | 57.1s |
+| 5 | 02:50:36 | Europe/London | 4 | 25 | 0 | 42.8s |
+| 6 | 02:51:34 | Asia/Kathmandu | 1 | 25 | 0 | 56.9s |
+| 7 | 02:52:27 | America/New_York | 2 | 25 | 0 | 52.7s |
+| 8 | 02:53:10 | Asia/Kolkata | 3 | 25 | 0 | 43.0s |
 
 ### Latest Tirion assessment
 
