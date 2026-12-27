@@ -9,20 +9,18 @@ import {
   theme,
   agentTree,
   bg,
-  blue,
   clip,
+  colors,
   craft,
   editor,
   frameDiff,
   model,
-  muted,
   one,
   segmenter,
   splitBar,
   time,
   title,
   transcript,
-  white,
   type Row,
 } from './tui-view.js'
 
@@ -185,6 +183,7 @@ export async function tui(
     menu === 'sessions' ? recent.map((s) => [s.id, `${one(s.status)} · ${title(s)}`]) : commands
   function draw() {
     if (!attached || closed) return
+    const { muted, blue, white } = colors()
     const H = Math.max(1, stdout.rows || 24),
       W = Math.max(1, (stdout.columns || 80) - 1)
     const w = Math.min(W >= 18 ? W - 4 : W, 100),

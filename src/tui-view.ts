@@ -14,13 +14,14 @@ export function theme(t: Config['theme']) {
 }
 const rgb = (tone: Tone) =>
   ((defs[palette.theme[tone][variant]] ?? palette.theme[tone][variant]).slice(1).match(/../g) ?? [])
-    .map((x) => parseInt(x, 16))
+    .map((x) => Number.parseInt(x, 16))
     .join(';')
 export const fg = (t: Tone) => `\x1b[38;2;${rgb(t)}m`
 export const bg = (t: Tone) => `\x1b[48;2;${rgb(t)}m`
-export let muted = fg('textMuted')
-export let blue = fg('secondary')
-export let white = fg('text')
+let muted = fg('textMuted')
+let blue = fg('secondary')
+let white = fg('text')
+export const colors = () => ({ muted, blue, white })
 export const segmenter = new Intl.Segmenter(undefined, { granularity: 'grapheme' })
 const glyphs = (s: string) => Array.from(segmenter.segment(s), (x) => x.segment)
 const plain = (s: string) => clean(s).replace(/\t/g, '    ')
