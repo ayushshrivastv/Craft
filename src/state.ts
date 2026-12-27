@@ -25,7 +25,10 @@ export const settings = z
     minutes: z.number().int().min(1).max(1440).default(480),
     timeout: z.number().int().min(10).max(7200).default(900),
     requests: z.number().int().min(1).max(300).default(35),
-    checks: z.array(z.string().min(1).max(640)).max(16).default([]),
+    checks: z
+      .array(z.string().min(1).max(640).regex(/\S/, 'Check must contain a non-whitespace character'))
+      .max(16)
+      .default([]),
     model: z.string().max(160).default(''),
     provider: z.string().max(80).default(''),
     theme: z.enum(['dark', 'light']).default('dark'),
