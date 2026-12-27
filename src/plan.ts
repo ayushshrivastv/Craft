@@ -2,15 +2,16 @@ import { z } from 'zod'
 import { wave, remember, recall, type Assignment, type Invoke } from './omega.js'
 import type { Session, Task, Result } from './state.js'
 
+const nonblank = z.string().refine((value) => value.trim().length > 0, 'Must not be blank')
 const topic = z.object({
-  title: z.string(),
-  scope: z.string(),
+  title: nonblank,
+  scope: nonblank,
   dependsOn: z.array(z.number()),
   requirements: z.array(z.number()),
 })
 const plan = z.object({
   summary: z.string(),
-  requirements: z.array(z.string()),
+  requirements: z.array(nonblank),
   contracts: z.array(z.string()),
   areas: z.array(topic),
 })
@@ -82,6 +83,10 @@ export async function makePlan(ctx: Session, cwd: string, invoke?: Invoke) {
   const root = data(plan, (await wave(ctx, [job], invoke))[0])
   if (!root.requirements.length || !root.areas.length || root.areas.length > Math.min(n, 8))
     throw Error('Invalid scope or work area count from root planner.')
+  for (const [i, area] of root.areas.entries()) {
+    refs(area.dependsOn, i)
+    refs(area.requirements, root.requirements.length)
+  }
   if (!s.requirements.length) ctx.lockRequirements(root.requirements)
   if (!s.decisions.length) {
     s.decisions.push(...root.contracts)
@@ -92,8 +97,6 @@ export async function makePlan(ctx: Session, cwd: string, invoke?: Invoke) {
   ctx.phase('Delegating')
   const shared = await recall(ctx)
   const areas = root.areas.map((a, i) => {
-    refs(a.dependsOn, i)
-    refs(a.requirements, root.requirements.length)
     const max = Math.min(6, Math.floor(n / root.areas.length) + (i < n % root.areas.length ? 1 : 0))
     return {
       key: `planner-${i + 1}`,
