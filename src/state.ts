@@ -188,7 +188,7 @@ export type State = {
   prior?: string
   version: number
 }
-export function list(root: string) {
+export function list(root: string, { includeUnreadable = false } = {}) {
   metadata(root)
   const p = safe(root, '.craft/sessions')
   if (!existsSync(p)) return []
@@ -196,7 +196,14 @@ export function list(root: string) {
     .filter((id) => ID.test(id))
     .sort()
     .reverse()
-    .filter((id) => existsSync(safe(p, `${id}/state.json`)))
+    .filter((id) => {
+      try {
+        return existsSync(safe(p, `${id}/state.json`))
+      } catch (error) {
+        if (!includeUnreadable) throw error
+        return true
+      }
+    })
 }
 export function load(root: string, id = list(root)[0]) {
   metadata(root)
